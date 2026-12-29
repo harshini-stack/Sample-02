@@ -1,73 +1,60 @@
-# RainWater Calculator Implementation Plan
+# CarCareDIY Implementation Plan
 
 ## Goal
 
-Build an offline-first Flutter mobile application that helps homeowners and water-conscious users estimate rainwater collection potential from rainfall, catchment area, runoff coefficient, and collection efficiency.
+Build an offline-first Flutter mobile application (`CarCareDIY`) that helps car owners track vehicle maintenance, log DIY services and costs, monitor upcoming service intervals by mileage or date, and follow step-by-step DIY car care guides.
 
-When opened, the app should present a polished Material 3 dashboard with quick calculation actions, bottom navigation, recent records, and clear light/dark themes.
+When opened, the app presents a Material 3 dashboard with active vehicle status, upcoming/overdue maintenance alerts, recent service logs, bottom navigation, and light/dark theme support.
 
 ## Screens
 
-- **Dashboard**: monthly/annual summary, latest estimate, and quick-start action.
-- **Calculator**: rainfall, roof area, runoff coefficient, and efficiency inputs with a calculated result.
-- **History**: saved calculations with date, source, volume, and delete support.
-- **Guide**: practical rainwater harvesting tips and a runoff-coefficient reference.
-- **Settings**: theme selection, units preference, reset data, and app information.
+- **Dashboard (Home)**: Active vehicle summary, upcoming/overdue maintenance alerts, quick-log action, and recent service summary.
+- **Service Log (History)**: Add, view, filter, and delete DIY maintenance records with mileage, cost, category, and notes.
+- **DIY Guides**: Step-by-step car care guides (oil change, tire rotation, brake inspection, air filter, battery check) with tools list and safety tips.
+- **Garage (Vehicles)**: Add, edit, and switch between vehicles and update current odometer readings.
+- **Settings**: Light/dark theme mode, distance unit preference (`km` / `mi`), data reset, and app information.
 
 ## Bottom Navigation
 
-- Home
-- Calculate
-- History
-- Guide
+- Home (Dashboard)
+- Log (Service History)
+- Guides (DIY Guides)
+- Garage (Vehicles)
 
 ## Data Model and Offline Persistence
 
-- `RainCalculation` stores id, name, rainfall mm, catchment area m2, runoff coefficient, efficiency percent, calculated liters, and createdAt.
-- `AppPreferences` stores theme mode and display-unit preferences.
-- Persist local records and preferences in SharedPreferences using JSON encoding; no login or network dependency is required.
+- `Vehicle`: `id`, `name`, `make`, `model`, `year`, `odometer`, `createdAt`.
+- `MaintenanceRecord`: `id`, `vehicleId`, `title`, `category`, `date`, `odometer`, `cost`, `notes`, `nextDueOdometer`, `nextDueDate`.
+- `DiyGuide`: `id`, `title`, `category`, `difficulty`, `estimatedMinutes`, `tools`, `steps`, `safetyTip`.
+- `AppPreferences`: `themeMode` (`system`, `light`, `dark`), `distanceUnit` (`km`, `mi`), `selectedVehicleId`.
+- Persist vehicles, maintenance records, and preferences locally in `SharedPreferences` using JSON encoding; no login or network dependency required.
 
 ## Theme and Folder Structure
 
-- Material 3 with light and dark themes, consistent seed color, typography, cards, and accessible contrast.
-- `lib/main.dart`: app startup and theme binding.
-- `lib/app.dart`: root MaterialApp and navigation shell.
-- `lib/models/`: calculation and preference data models.
-- `lib/services/`: local persistence services.
-- `lib/providers/`: app state and change-notification controllers.
-- `lib/screens/`: dashboard, calculator, history, guide, and settings screens.
-- `lib/widgets/`: reusable cards, input fields, result panels, and navigation components.
-- `lib/theme/`: light/dark ThemeData and color definitions.
-- `lib/utils/`: formatting and rainwater calculation helpers.
+- Material 3 with light and dark themes, consistent color scheme, cards, and accessible contrast.
+- `lib/main.dart`: App entry point and state initialization.
+- `lib/app.dart`: Root `MaterialApp` and bottom-navigation shell.
+- `lib/models/`: `vehicle.dart`, `maintenance_record.dart`, `diy_guide.dart`, `app_preferences.dart`.
+- `lib/data/`: `default_guides.dart` (built-in offline DIY guides).
+- `lib/services/`: `local_storage_service.dart` (`SharedPreferences` JSON persistence).
+- `lib/providers/`: `car_care_provider.dart` (`ChangeNotifier` state management).
+- `lib/screens/`: `dashboard_screen.dart`, `service_log_screen.dart`, `guides_screen.dart`, `garage_screen.dart`, `settings_screen.dart`.
+- `lib/widgets/`: Reusable cards, add/edit dialogs, and alert badges.
+- `lib/theme/`: `app_theme.dart` (light/dark `ThemeData`).
+- `lib/utils/`: `formatters.dart` (distance, currency, and date formatting).
 
 ## Milestones
 
 | Milestone | Deliverable |
 |---|---|
-| M1 | Flutter project, app shell, bottom navigation, and complete light/dark theme foundation. |
-| M2 | Rainwater calculation engine and calculator screen with validation and formatted liters/m3 result. |
-| M3 | Offline SharedPreferences storage, calculation model, save/delete actions, and history screen. |
-| M4 | Dashboard summaries, latest calculation card, quick action, and useful empty state. |
-| M5 | Guide screen with harvesting tips and runoff-coefficient reference. |
-| M6 | Settings, theme switching, units preference, data reset, polish, and release verification. |
-
-## Screenshots
-
-- M1 -> `assets/screenshots/01-app-shell.png`
-- M2 -> `assets/screenshots/02-calculator.png`
-- M3 -> `assets/screenshots/03-history.png`
-- M4 -> `assets/screenshots/04-dashboard.png`
-- M5 -> `assets/screenshots/05-guide.png`
-- M6 -> `assets/screenshots/06-settings.png`
+| M1 | Flutter project scaffold, `CarCareDIY` theme (light/dark), models, and bottom navigation shell. |
+| M2 | Offline `SharedPreferences` storage and `CarCareProvider` state management with seed/sample data support. |
+| M3 | Garage screen (add/edit/switch vehicles, update odometer) and Dashboard summary + alerts. |
+| M4 | Service Log screen (add/filter/delete maintenance records, next-due calculation). |
+| M5 | DIY Guides screen with searchable categories, tools, step-by-step instructions, and safety notes. |
+| M6 | Settings screen (theme, units, reset data), unit & widget tests, `flutter analyze`, and `flutter test`. |
 
 ## Verification
 
-- Run `flutter analyze` and `flutter test` after every milestone.
-- Add focused tests for volume calculation, unit formatting, persistence, and navigation behavior.
-- At the end, run `flutter build apk --release` and `flutter build appbundle --release`.
-
-## Risks and Open Questions
-
-- Flutter and adb are not currently available on PATH, so project creation and execution may require SDK installation.
-- Chrome/Web can validate UI before Android, but final APK/AAB generation needs the Flutter Android toolchain.
-- Runoff coefficient and collection efficiency are estimates; the UI will clearly label values as planning estimates.
+- Run `flutter analyze` (0 errors/warnings) and `flutter test` after implementation.
+- Include unit tests for models, maintenance due-status calculations, formatters, and `SharedPreferences` persistence, plus widget tests for navigation and core flows.
