@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -99,14 +100,42 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Welcome to CarCareDIY'), findsOneWidget);
+      expect(find.text('Quick Shortcuts'), findsOneWidget);
 
-      await tester.tap(find.text('Guides'));
+      await tester.scrollUntilVisible(
+        find.text('Featured Maintenance Guides'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Featured Maintenance Guides'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('Video Previews'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Video Previews'), findsOneWidget);
+
+      await tester.tap(find.text('Guides').last);
       await tester.pumpAndSettle();
       expect(find.text('Engine Oil & Filter Change'), findsOneWidget);
 
-      await tester.tap(find.text('Garage'));
+      await tester.tap(find.text('Videos').last);
       await tester.pumpAndSettle();
-      expect(find.text('Your Garage is Empty'), findsOneWidget);
+      expect(find.text('5-Minute Oil & Filter Change Walkthrough'), findsOneWidget);
+
+      await tester.tap(find.text('AR Model').last);
+      await tester.pumpAndSettle();
+      expect(find.text('AR COMPONENT INSPECTOR'), findsOneWidget);
+
+      await tester.tap(find.text('Safety').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Pre-Work Safety Check'), findsOneWidget);
+
+      await tester.tap(find.text('Tracker').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Service Log'), findsOneWidget);
+      expect(find.text('Garage'), findsOneWidget);
     });
 
     test('parses DIY guides from bundled JSON asset file', () {

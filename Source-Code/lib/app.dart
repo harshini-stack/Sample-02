@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 
 import 'providers/car_care_provider.dart';
+import 'screens/ar_model_screen.dart';
 import 'screens/dashboard_screen.dart';
-import 'screens/garage_screen.dart';
 import 'screens/guides_screen.dart';
-import 'screens/service_log_screen.dart';
+import 'screens/safety_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/tracker_screen.dart';
+import 'screens/videos_screen.dart';
 import 'theme/app_theme.dart';
 
-/// Root widget for CarCareDIY with automotive Material 3 theming and responsive navigation.
+/// Root widget for CarCareDIY with automotive Material 3 theming and 6-tab navigation.
 class CarCareApp extends StatelessWidget {
   final CarCareProvider provider;
 
@@ -44,19 +46,60 @@ class _CarCareShell extends StatefulWidget {
 class _CarCareShellState extends State<_CarCareShell> {
   int _currentIndex = 0;
 
-  static const _titles = ['CarCareDIY', 'Service Log', 'DIY Guides', 'Garage'];
+  static const _titles = [
+    'CarCareDIY',
+    'DIY Guides',
+    'DIY Videos',
+    'AR Model',
+    'DIY Safety',
+    'Tracker',
+  ];
+
+  static const _navItems = [
+    (
+      label: 'Home',
+      icon: Icons.home_outlined,
+      selectedIcon: Icons.home,
+    ),
+    (
+      label: 'Guides',
+      icon: Icons.menu_book_outlined,
+      selectedIcon: Icons.menu_book,
+    ),
+    (
+      label: 'Videos',
+      icon: Icons.play_circle_outline,
+      selectedIcon: Icons.play_circle,
+    ),
+    (
+      label: 'AR Model',
+      icon: Icons.view_in_ar_outlined,
+      selectedIcon: Icons.view_in_ar,
+    ),
+    (
+      label: 'Safety',
+      icon: Icons.health_and_safety_outlined,
+      selectedIcon: Icons.health_and_safety,
+    ),
+    (
+      label: 'Tracker',
+      icon: Icons.track_changes_outlined,
+      selectedIcon: Icons.track_changes,
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
     final pages = [
       DashboardScreen(
         provider: widget.provider,
-        onNavigateToLog: () => setState(() => _currentIndex = 1),
-        onNavigateToGuides: () => setState(() => _currentIndex = 2),
+        onSelectTab: (index) => setState(() => _currentIndex = index),
       ),
-      ServiceLogScreen(provider: widget.provider),
       const GuidesScreen(),
-      GarageScreen(provider: widget.provider),
+      const VideosScreen(),
+      const ArModelScreen(),
+      const SafetyScreen(),
+      TrackerScreen(provider: widget.provider),
     ];
 
     return LayoutBuilder(
@@ -105,28 +148,15 @@ class _CarCareShellState extends State<_CarCareShell> {
                       onDestinationSelected: (index) =>
                           setState(() => _currentIndex = index),
                       labelType: NavigationRailLabelType.all,
-                      destinations: const [
-                        NavigationRailDestination(
-                          icon: Icon(Icons.home_outlined),
-                          selectedIcon: Icon(Icons.home),
-                          label: Text('Home'),
-                        ),
-                        NavigationRailDestination(
-                          icon: Icon(Icons.build_outlined),
-                          selectedIcon: Icon(Icons.build),
-                          label: Text('Log'),
-                        ),
-                        NavigationRailDestination(
-                          icon: Icon(Icons.menu_book_outlined),
-                          selectedIcon: Icon(Icons.menu_book),
-                          label: Text('Guides'),
-                        ),
-                        NavigationRailDestination(
-                          icon: Icon(Icons.directions_car_outlined),
-                          selectedIcon: Icon(Icons.directions_car),
-                          label: Text('Garage'),
-                        ),
-                      ],
+                      destinations: _navItems
+                          .map(
+                            (item) => NavigationRailDestination(
+                              icon: Icon(item.icon),
+                              selectedIcon: Icon(item.selectedIcon),
+                              label: Text(item.label),
+                            ),
+                          )
+                          .toList(),
                     ),
                     const VerticalDivider(width: 1),
                     Expanded(
@@ -144,30 +174,18 @@ class _CarCareShellState extends State<_CarCareShell> {
               ? null
               : NavigationBar(
                   selectedIndex: _currentIndex,
+                  labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
                   onDestinationSelected: (index) =>
                       setState(() => _currentIndex = index),
-                  destinations: const [
-                    NavigationDestination(
-                      icon: Icon(Icons.home_outlined),
-                      selectedIcon: Icon(Icons.home),
-                      label: 'Home',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.build_outlined),
-                      selectedIcon: Icon(Icons.build),
-                      label: 'Log',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.menu_book_outlined),
-                      selectedIcon: Icon(Icons.menu_book),
-                      label: 'Guides',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.directions_car_outlined),
-                      selectedIcon: Icon(Icons.directions_car),
-                      label: 'Garage',
-                    ),
-                  ],
+                  destinations: _navItems
+                      .map(
+                        (item) => NavigationDestination(
+                          icon: Icon(item.icon),
+                          selectedIcon: Icon(item.selectedIcon),
+                          label: item.label,
+                        ),
+                      )
+                      .toList(),
                 ),
         );
       },
