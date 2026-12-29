@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../models/maintenance_record.dart';
 import '../providers/car_care_provider.dart';
-import '../utils/formatters.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/record_form_dialog.dart';
+import '../widgets/service_record_tile.dart';
 
 /// Displays and manages DIY maintenance history for the active vehicle.
 class ServiceLogScreen extends StatefulWidget {
@@ -103,30 +103,11 @@ class _ServiceLogScreenState extends State<ServiceLogScreen> {
                     itemCount: filtered.length,
                     itemBuilder: (context, index) {
                       final record = filtered[index];
-                      return Card(
-                        child: ListTile(
-                          leading: const Icon(Icons.build_outlined),
-                          title: Text(record.title),
-                          subtitle: Text(
-                            '${record.category.label} • '
-                            '${Formatters.formatDate(record.date)} • '
-                            '${Formatters.formatOdometer(record.odometer, unit)}'
-                            '${record.notes.isNotEmpty ? '\n${record.notes}' : ''}',
-                          ),
-                          isThreeLine: record.notes.isNotEmpty,
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(Formatters.formatCurrency(record.cost)),
-                              IconButton(
-                                icon: const Icon(Icons.delete_outline),
-                                tooltip: 'Delete log',
-                                onPressed: () =>
-                                    widget.provider.deleteRecord(record.id),
-                              ),
-                            ],
-                          ),
-                        ),
+                      return ServiceRecordTile(
+                        record: record,
+                        distanceUnit: unit,
+                        onDelete: () =>
+                            widget.provider.deleteRecord(record.id),
                       );
                     },
                   ),

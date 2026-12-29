@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -6,6 +8,7 @@ import 'package:car_care_diy/models/app_preferences.dart';
 import 'package:car_care_diy/models/maintenance_record.dart';
 import 'package:car_care_diy/models/vehicle.dart';
 import 'package:car_care_diy/providers/car_care_provider.dart';
+import 'package:car_care_diy/services/guide_service.dart';
 import 'package:car_care_diy/services/local_storage_service.dart';
 import 'package:car_care_diy/utils/formatters.dart';
 
@@ -104,6 +107,13 @@ void main() {
       await tester.tap(find.text('Garage'));
       await tester.pumpAndSettle();
       expect(find.text('Your Garage is Empty'), findsOneWidget);
+    });
+
+    test('parses DIY guides from bundled JSON asset file', () {
+      final raw = File('assets/data/diy_guides.json').readAsStringSync();
+      final guides = GuideService.parseGuides(raw);
+      expect(guides.length, 5);
+      expect(guides.first.id, 'guide-oil-change');
     });
   });
 }

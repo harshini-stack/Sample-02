@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../data/default_guides.dart';
 import '../models/diy_guide.dart';
+import '../services/guide_service.dart';
+import '../theme/app_theme.dart';
+import '../utils/category_icons.dart';
+import '../widgets/guide_detail_sheet.dart';
 
-/// Offline step-by-step DIY car care guides with search and detail view.
+/// Offline step-by-step DIY car care guides with search and responsive grid.
 class GuidesScreen extends StatefulWidget {
   const GuidesScreen({super.key});
 
@@ -13,114 +17,37 @@ class GuidesScreen extends StatefulWidget {
 
 class _GuidesScreenState extends State<GuidesScreen> {
   String _query = '';
+  List<DiyGuide> _guides = defaultDiyGuides;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadGuides();
+  }
+
+  Future<void> _loadGuides() async {
+    final loaded = await GuideService.loadGuides();
+    if (mounted) {
+      setState(() => _guides = loaded);
+    }
+  }
 
   void _openGuide(DiyGuide guide) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (context) {
-        final theme = Theme.of(context);
-        return DraggableScrollableSheet(
-          expand: false,
-          initialChildSize: 0.85,
-          builder: (_, controller) => ListView(
-            controller: controller,
-            padding: const EdgeInsets.all(20),
-            children: [
-              Text(
-                guide.title,
-                style: theme.textTheme.headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                '${guide.category.label} • ${guide.difficulty} • ~${guide.estimatedMinutes} min',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Card(
-                color: theme.colorScheme.errorContainer,
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(Icons.health_and_safety_outlined,
-                          color: theme.colorScheme.onErrorContainer),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          guide.safetyTip,
-                          style: TextStyle(
-                            color: theme.colorScheme.onErrorContainer,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Tools & Parts Needed',
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 8),
-              ...guide.tools.map(
-                (t) => Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.check_box_outlined, size: 18),
-                      const SizedBox(width: 8),
-                      Expanded(child: Text(t)),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Steps',
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 8),
-              ...guide.steps.asMap().entries.map(
-                    (entry) => Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          CircleAvatar(
-                            radius: 12,
-                            child: Text(
-                              '${entry.key + 1}',
-                              style: const TextStyle(fontSize: 12),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(child: Text(entry.value)),
-                        ],
-                      ),
-                    ),
-                  ),
-            ],
-          ),
-        );
-      },
+      builder: (_) => GuideDetailSheet(guide: guide),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final q = _query.trim().toLowerCase();
-    final guides = q.isEmpty
-        ? defaultDiyGuides
-        : defaultDiyGuides
+    final filtered = q.isEmpty
+        ? _guides
+        : _guides
             .where((g) =>
                 g.title.toLowerCase().contains(q) ||
                 g.category.label.toLowerCase().contains(q))
@@ -139,26 +66,58 @@ class _GuidesScreenState extends State<GuidesScreen> {
           ),
         ),
         Expanded(
-          child: ListView.builder(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-            itemCount: guides.length,
-            itemBuilder: (context, index) {
-              final guide = guides[index];
-              return Card(
-                child: ListTile(
-                  leading: const Icon(Icons.menu_book_outlined),
-                  title: Text(guide.title),
-                  subtitle: Text(
-                    '${guide.category.label} • ${guide.difficulty} • ~${guide.estimatedMinutes} min',
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => _openGuide(guide),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final isWide = constraints.maxWidth >= 720;
+              if (!isWide) {
+                return ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                  itemCount: filtered.length,
+                  itemBuilder: (context, index) =>
+                      _buildGuideCard(theme, filtered[index]),
+                );
+              }
+              return GridView.builder(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: 3.1,
                 ),
+                itemCount: filtered.length,
+                itemBuilder: (context, index) =>
+                    _buildGuideCard(theme, filtered[index]),
               );
             },
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildGuideCard(ThemeData theme, DiyGuide guide) {
+    return Card(
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        leading: Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: AppTheme.automotiveBlue.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(guide.category.icon, color: AppTheme.automotiveBlue),
+        ),
+        title: Text(guide.title, style: theme.textTheme.titleSmall),
+        subtitle: Text(
+          '${guide.category.label} • ${guide.difficulty} • ~${guide.estimatedMinutes} min',
+        ),
+        trailing: const Icon(
+          Icons.chevron_right,
+          color: AppTheme.performanceOrange,
+        ),
+        onTap: () => _openGuide(guide),
+      ),
     );
   }
 }

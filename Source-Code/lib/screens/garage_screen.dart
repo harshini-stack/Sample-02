@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/vehicle.dart';
 import '../providers/car_care_provider.dart';
+import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/vehicle_form_dialog.dart';
@@ -30,6 +31,7 @@ class GarageScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final vehicles = provider.vehicles;
     final selectedId = provider.selectedVehicle?.id;
     final unit = provider.distanceUnit;
@@ -45,6 +47,7 @@ class GarageScreen extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               child: EmptyStateCard(
                 icon: Icons.garage_outlined,
+                showCarIllustration: true,
                 title: 'Your Garage is Empty',
                 message: 'Add your car, motorcycle, or truck to start tracking.',
                 actionLabel: 'Add Vehicle',
@@ -59,15 +62,29 @@ class GarageScreen extends StatelessWidget {
                 final isSelected = v.id == selectedId;
                 return Card(
                   child: ListTile(
-                    leading: Icon(
-                      isSelected
-                          ? Icons.check_circle
-                          : Icons.directions_car_outlined,
-                      color: isSelected
-                          ? Theme.of(context).colorScheme.primary
-                          : null,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 6,
                     ),
-                    title: Text(v.name),
+                    leading: Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: (isSelected
+                                ? AppTheme.performanceOrange
+                                : AppTheme.automotiveBlue)
+                            .withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        isSelected
+                            ? Icons.check_circle
+                            : Icons.directions_car_outlined,
+                        color: isSelected
+                            ? AppTheme.performanceOrange
+                            : AppTheme.automotiveBlue,
+                      ),
+                    ),
+                    title: Text(v.name, style: theme.textTheme.titleSmall),
                     subtitle: Text(
                       '${v.displaySubtitle} • ${Formatters.formatOdometer(v.odometer, unit)}',
                     ),
