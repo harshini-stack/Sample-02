@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/maintenance_record.dart';
 
-/// Maps each service category to a consistent automotive icon and accent color.
+/// Maps each service category to a consistent automotive icon.
 extension ServiceCategoryVisuals on ServiceCategory {
   IconData get icon {
     switch (this) {
@@ -18,6 +18,10 @@ extension ServiceCategoryVisuals on ServiceCategory {
         return Icons.battery_charging_full_outlined;
       case ServiceCategory.fluids:
         return Icons.water_drop_outlined;
+      case ServiceCategory.wipers:
+        return Icons.cleaning_services_outlined;
+      case ServiceCategory.bulbs:
+        return Icons.lightbulb_outline;
       case ServiceCategory.inspection:
         return Icons.fact_check_outlined;
     }

@@ -103,6 +103,24 @@ void main() {
       expect(find.text('Quick Shortcuts'), findsOneWidget);
 
       await tester.scrollUntilVisible(
+        find.text('Wiper Blades'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Wiper Blades'), findsOneWidget);
+      expect(find.text('Coolant'), findsOneWidget);
+      expect(find.text('Vehicle Bulbs'), findsOneWidget);
+      expect(find.text('Battery Maintenance'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Wiper Blades'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Wiper Blades'));
+      await tester.pumpAndSettle();
+      expect(find.text('Windshield Wiper Blade Replacement'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
         find.text('Featured Maintenance Guides'),
         200,
         scrollable: find.byType(Scrollable).first,
@@ -118,6 +136,11 @@ void main() {
 
       await tester.tap(find.text('Guides').last);
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Engine Oil & Filter Change'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
       expect(find.text('Engine Oil & Filter Change'), findsOneWidget);
 
       await tester.tap(find.text('Videos').last);
@@ -141,7 +164,7 @@ void main() {
     test('parses DIY guides from bundled JSON asset file', () {
       final raw = File('assets/data/diy_guides.json').readAsStringSync();
       final guides = GuideService.parseGuides(raw);
-      expect(guides.length, 5);
+      expect(guides.length, 8);
       expect(guides.first.id, 'guide-oil-change');
     });
   });

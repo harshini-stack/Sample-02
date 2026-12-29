@@ -114,4 +114,65 @@ const List<DiyGuide> defaultDiyGuides = [
     safetyTip:
         'Always disconnect the negative terminal first and reconnect it last to prevent short circuits.',
   ),
+  DiyGuide(
+    id: 'guide-wiper-blades',
+    title: 'Windshield Wiper Blade Replacement',
+    category: ServiceCategory.wipers,
+    difficulty: 'Easy',
+    estimatedMinutes: 10,
+    tools: [
+      'Correct-length replacement wiper blades (driver & passenger)',
+      'Microfiber towel',
+      'Glass cleaner',
+    ],
+    steps: [
+      'Lift the wiper arm away from the windshield and place a towel on the glass underneath.',
+      'Press the release tab on the J-hook or pin adapter and slide off the worn blade.',
+      'Align the new wiper blade connector and click it firmly onto the wiper arm.',
+      'Lower the arm gently back onto the glass and test with washer fluid.',
+    ],
+    safetyTip:
+        'Never let a bare metal wiper arm snap back onto the windshield; it can crack the glass.',
+  ),
+  DiyGuide(
+    id: 'guide-coolant-check',
+    title: 'Engine Coolant Level & Top-Up Check',
+    category: ServiceCategory.fluids,
+    difficulty: 'Easy',
+    estimatedMinutes: 15,
+    tools: [
+      'OEM-spec premixed 50/50 coolant',
+      'Funnel',
+      'Clean rag',
+      'Nitrile gloves & safety glasses',
+    ],
+    steps: [
+      'Wait until the engine is completely cool before opening the hood.',
+      'Inspect the translucent coolant overflow tank between the MIN and MAX marks.',
+      'Check radiator hoses for cracks, bulges, or dried coolant residue.',
+      'If low, remove the reservoir cap slowly and top up to MAX with the matching coolant type.',
+    ],
+    safetyTip:
+        'Never open a hot radiator or pressurized coolant cap; scalding steam can cause severe burns.',
+  ),
+  DiyGuide(
+    id: 'guide-vehicle-bulbs',
+    title: 'Headlight & Brake Light Bulb Replacement',
+    category: ServiceCategory.bulbs,
+    difficulty: 'Easy',
+    estimatedMinutes: 20,
+    tools: [
+      'Replacement OEM bulb (check owner manual)',
+      'Clean nitrile gloves',
+      'Trim/clip tool or screwdriver (if housing access requires)',
+    ],
+    steps: [
+      'Turn off all lights and wait for the old bulb to cool completely.',
+      'Access the rear of the headlamp or taillight housing and unplug the wiring harness.',
+      'Twist or unclip the old bulb and remove it without forcing the socket.',
+      'Wearing clean gloves, seat the new bulb, reconnect the harness, and test both beams/signals.',
+    ],
+    safetyTip:
+        'Never touch halogen bulb glass with bare fingers; skin oils create hot spots that cause early failure.',
+  ),
 ];

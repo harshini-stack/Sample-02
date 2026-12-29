@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../data/default_guides.dart';
+import '../models/care_category.dart';
 import '../models/diy_guide.dart';
 import '../models/maintenance_record.dart';
 import '../providers/car_care_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/category_icons.dart';
 import '../widgets/car_illustration.dart';
+import '../widgets/category_grid.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/guide_detail_sheet.dart';
 import '../widgets/maintenance_alert_tile.dart';
@@ -14,6 +16,7 @@ import '../widgets/record_form_dialog.dart';
 import '../widgets/service_record_tile.dart';
 import '../widgets/vehicle_form_dialog.dart';
 import '../widgets/vehicle_summary_card.dart';
+import 'category_detail_screen.dart';
 
 class _VideoPreview {
   final String title;
@@ -159,6 +162,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
         Text('Quick Shortcuts', style: theme.textTheme.titleMedium),
         const SizedBox(height: 10),
         _ShortcutsGrid(onSelectTab: widget.onSelectTab),
+        const SizedBox(height: 22),
+
+        // 4. Four Maintenance Categories
+        Text('Maintenance Categories', style: theme.textTheme.titleMedium),
+        const SizedBox(height: 10),
+        CategoryGrid(
+          onCategoryTap: (CareCategory category) {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => CategoryDetailScreen(
+                  category: category,
+                  guides: defaultDiyGuides,
+                  provider: widget.provider,
+                ),
+              ),
+            );
+          },
+        ),
         const SizedBox(height: 22),
 
         // 4. Featured Maintenance Guides

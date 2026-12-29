@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../data/default_guides.dart';
+import '../models/care_category.dart';
 import '../models/diy_guide.dart';
 import '../services/guide_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/category_icons.dart';
+import '../widgets/category_grid.dart';
 import '../widgets/guide_detail_sheet.dart';
+import 'category_detail_screen.dart';
 
-/// Offline step-by-step DIY car care guides with search and responsive grid.
+/// Offline step-by-step DIY car care guides with search, categories, and detail view.
 class GuidesScreen extends StatefulWidget {
   const GuidesScreen({super.key});
 
@@ -69,25 +72,42 @@ class _GuidesScreenState extends State<GuidesScreen> {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final isWide = constraints.maxWidth >= 720;
-              if (!isWide) {
-                return ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                  itemCount: filtered.length,
-                  itemBuilder: (context, index) =>
-                      _buildGuideCard(theme, filtered[index]),
-                );
-              }
-              return GridView.builder(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: 3.1,
-                ),
-                itemCount: filtered.length,
-                itemBuilder: (context, index) =>
-                    _buildGuideCard(theme, filtered[index]),
+              return ListView(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                children: [
+                  if (q.isEmpty) ...[
+                    CategoryGrid(
+                      onCategoryTap: (CareCategory category) {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => CategoryDetailScreen(
+                              category: category,
+                              guides: _guides,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  if (!isWide)
+                    ...filtered.map((g) => _buildGuideCard(theme, g))
+                  else
+                    GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        mainAxisSpacing: 12,
+                        crossAxisSpacing: 12,
+                        childAspectRatio: 3.1,
+                      ),
+                      itemCount: filtered.length,
+                      itemBuilder: (context, index) =>
+                          _buildGuideCard(theme, filtered[index]),
+                    ),
+                ],
               );
             },
           ),

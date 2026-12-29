@@ -6,6 +6,8 @@ enum ServiceCategory {
   filters('Filters'),
   battery('Battery & Electrical'),
   fluids('Fluids & Coolant'),
+  wipers('Wiper Blades'),
+  bulbs('Vehicle Bulbs'),
   inspection('General Inspection');
 
   final String label;
